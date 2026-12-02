@@ -411,7 +411,7 @@ mod tests {
         }
     }
 
-    /// The timer's twelve, the framework's read-only seven, and none of the
+    /// The timer's twelve, the framework's read-only six, and none of the
     /// framework's raw file writes.
     #[test]
     fn the_timer_serves_its_tools_and_the_frameworks_read_only_ones() {
@@ -432,7 +432,7 @@ mod tests {
             !names.iter().any(|n| n.starts_with("workspace_write")),
             "raw writes would bypass the timer's checks: {names:?}"
         );
-        assert_eq!(names.len(), 12 + 7, "{names:?}");
+        assert_eq!(names.len(), 12 + 6, "{names:?}");
     }
 
     /// A read-only API key may call only the tools marked `readOnlyHint`, so
@@ -456,7 +456,6 @@ mod tests {
             "workspace_search",
             "workspace_read_file",
             "workspace_list_dir",
-            "workgroup_show",
             "device_list",
         ];
         expected.sort();
