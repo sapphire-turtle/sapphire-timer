@@ -7,9 +7,8 @@
 //! (`workspace init|select|sync|show|move|remove`), signals and the log
 //! file. This module adds what is the timer's own:
 //!
-//! - **sync**, through the host's `sapphire-bridge`. A bridge that is not
-//!   running is not fatal: the server serves its workspace without sync and
-//!   picks the bridge up once it starts, or again after it restarts.
+//! - **sync**, over the app's own endpoint: the server is this device's sync
+//!   node for its workspace, with the workspace's other devices.
 //! - **the timer's methods** (`sapphire-timer.*`): presets and logs, which
 //!   its MCP tools call. The framework serves those tools on stdio
 //!   (`sapphire-timer mcp`) and, when `config.toml` turns it on
@@ -63,7 +62,7 @@ impl Edition {
 /// The timer's server, without sync: the framework's server with the timer's
 /// methods, its MCP tools, and its HTTP port.
 ///
-/// [`build`] adds the bridge; a test runs this as it is.
+/// [`build`] adds sync; a test runs this as it is.
 pub fn server() -> AppServer {
     let server = AppServer::new(&TIMER_CTX, VERSION)
         .app_api(sapphire_timer_mcp::APP_API)
@@ -187,8 +186,8 @@ pub fn check_device_config(text: &str) -> anyhow::Result<()> {
 /// `edition`'s releases, sync and the timer's status row.
 ///
 /// The framework's other verbs build it too — `service` for its spec, `mcp`
-/// for its tools — but only `serve` runs it, so nothing here reaches the
-/// bridge until then.
+/// for its tools — but only `serve` runs it, so its endpoint is bound only
+/// then.
 pub fn build(settings: &Settings, edition: Edition) -> AppServer {
     // The framework reads the same settings for the listener; this read is
     // for the status row. A value it cannot take stops the start there.
@@ -200,15 +199,8 @@ pub fn build(settings: &Settings, edition: Edition) -> AppServer {
         "off".to_owned()
     };
 
-    // Sync through the host's bridge. The framework connects, and connects
-    // again whenever the bridge restarts; a bridge that is not running yet
-    // stops nothing but sync. Any other failure — a bridge of another
-    // version, say — stops the start, in `run`. Building the runtime fails
-    // only when the OS cannot name this executable.
-    let server = server()
-        .releases(edition.releases())
-        .sync_via_bridge()
-        .expect("the running executable's path is known");
+    // Sync over this app's own endpoint, bound when the server starts serving.
+    let server = server().releases(edition.releases()).p2p();
 
     server.status_rows(Arc::new(move || {
         vec![StatusRow {

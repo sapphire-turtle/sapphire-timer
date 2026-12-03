@@ -9,8 +9,7 @@
 //! start it as they start `sapphire-timer`.
 //!
 //! The window is a pure client: it talks to the service-managed
-//! `sapphire-timer serve` and `sapphire-bridge` over IPC and never starts
-//! either itself. Closing the window stops nothing. The Timers screen lists
+//! `sapphire-timer serve` over IPC and never starts it itself. Closing the window stops nothing. The Timers screen lists
 //! the presets and, in the side pane, the logs of the one picked; the timers
 //! still run from the CLI and over MCP.
 //!
@@ -143,30 +142,10 @@ fn main() -> anyhow::Result<()> {
     }
 }
 
-/// `update` in the package: `sapphire-bridge` first (unless `--no-bridge`), as the package's
-/// own update ends this process, then the package through its updater. The exit code.
+/// `update` in the package, through the package's updater. The exit code.
 #[cfg(feature = "package")]
 fn package_update(args: &sapphire_framework::server::AppUpdateArgs) -> i32 {
-    let bridge = if args.no_bridge {
-        0
-    } else {
-        match tokio::runtime::Builder::new_current_thread()
-            .enable_all()
-            .build()
-        {
-            Ok(runtime) => runtime
-                .block_on(sapphire_framework::server::update_bridge(&args.update))
-                .unwrap_or_else(|err| {
-                    eprintln!("sapphire-bridge: {err}");
-                    1
-                }),
-            Err(err) => {
-                eprintln!("sapphire-timer: {err}");
-                1
-            }
-        }
-    };
-    let own = match package::APP_PACKAGE.updater() {
+    match package::APP_PACKAGE.updater() {
         Some(updater) => package::APP_PACKAGE.update(
             &updater,
             args.update.check,
@@ -174,8 +153,7 @@ fn package_update(args: &sapphire_framework::server::AppUpdateArgs) -> i32 {
             std::time::Duration::from_secs(5 * 60),
         ),
         None => 1,
-    };
-    own.max(bridge)
+    }
 }
 
 fn window() -> eframe::Result<()> {
