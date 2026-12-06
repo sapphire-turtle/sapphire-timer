@@ -19,6 +19,6 @@ redb-store = [
 [dependencies]
 sapphire-timer-core = { path = "../sapphire-timer-core", version = "0.3.1", default-features = false }
 sapphire-timer-mcp = { path = "../sapphire-timer-mcp", version = "0.3.1", default-features = false }
-sapphire-framework = { workspace = true, features = ["server", "ipc", "mcp"] }
+sapphire-framework = { workspace = true, features = ["server", "p2p", "ipc", "mcp"] }
 anyhow.workspace = true
 toml.workspace = true

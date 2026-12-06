@@ -53,9 +53,7 @@ Download the installer for your platform from the [latest release](https://githu
 `sapphire-timer-desktop_<version>_x64-setup.exe` (Windows), `sapphire-timer-desktop_<version>_aarch64.dmg` (macOS) or
 `sapphire-timer-desktop_<version>_x86_64.AppImage` (Linux). It puts `sapphire-timer` on your `PATH` and keeps itself up to
 date; its first start asks to keep the app server running in the background, for the MCP
-server and HTTP clients while the window is closed. Sync goes through Sapphire Bridge,
-which has an installer of its own on
-[sapphire-framework's latest release](https://github.com/sapphire-turtle/sapphire-framework/releases/latest) (`sapphire-bridge-desktop-*`).
+server and HTTP clients while the window is closed.
 
 ### Headless: install script
 
@@ -71,9 +69,7 @@ curl -fsSL https://raw.githubusercontent.com/sapphire-turtle/sapphire-timer/main
 
 This installs `sapphire-timer` into `~/.local/bin`, after checking the download against its
 SHA-256 and, when [minisign](https://jedisct1.github.io/minisign/) is on `PATH`, its signature.
-It does not install `sapphire-bridge`, which the app syncs through: on a host that syncs,
-install it with [sapphire-framework's script](https://github.com/sapphire-turtle/sapphire-framework/tree/main/install) as well. The options are the same as
-that script's.
+The options are those of [sapphire-framework's script](https://github.com/sapphire-turtle/sapphire-framework/tree/main/install).
 
 ### Headless: cargo-binstall or cargo
 
@@ -120,15 +116,14 @@ sapphire-timer mcp                    # MCP on stdio, for an agent to launch
 ```
 
 The desktop app (`desktop/`) runs the same commands, and run bare it opens a window onto
-the same server: the framework's Settings (workspace, API keys, and a link to the Sapphire Bridge window for
-the workgroup) and the Timers screen.
+the same server: the framework's Settings (workspace, devices, network, API keys) and the Timers screen.
 
 `/mcp` over HTTP is off unless the config directory's `config.toml` says `[http.mcp] enabled = true`
 (`sapphire-timer config set http.mcp.enabled=true --restart`); it listens on `127.0.0.1:3175` by default.
 HTTP clients present an API key: `sapphire-timer api-key add <name> --profile read-write` (a
 `read-only` key may call only the reading tools, such as `timer_status` and `log_list`, so it
-cannot start a timer). The workgroup, its devices and embedding are `sapphire-bridge`'s
-(`sapphire-bridge workgroup|device|embedding`).
+cannot start a timer). The workspace's devices are `sapphire-timer device list|invite|retire`;
+another device joins with `sapphire-timer workspace join <ticket>`.
 A `server.toml` from an older version is moved into `config.toml` on the first start.
 
 ## Repository layout
