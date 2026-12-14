@@ -23,25 +23,22 @@ yanked = "warn"
 # `unmaintained` defaults to the "workspace" scope: it only fails an advisory
 # that applies to a direct dependency of a workspace member. The entries below
 # name *unmaintained* advisories on crates that arrive transitively, so they
-# never error and therefore never register a hit. At the default
-# `unused-ignored-advisory = "warn"` each of them is then reported
-# `advisory-not-detected`. That is a warning, not an error, so it does not fail
-# the run -- cargo-deny's exit code comes from error-severity diagnostics only.
-# This line silences the noise; it is not what made the scheduled run red.
+# never error and never register a hit; at the default `"warn"` each is then
+# reported `advisory-not-detected`. Those are warnings, and the exit code comes
+# from error-severity diagnostics alone, so they do not fail the run. This line
+# silences the noise — it is not what made the scheduled run red.
 #
-# The setting is broader than that one diagnostic: it also silences
-# `ignored-yanked-not-encountered`, the same "nothing matched" report for an
-# `ignore-yanked` entry. `advisory-withdrawn` still fires when an ignored
-# advisory gains a withdrawal date, so the ignores below are not left wholly
-# unmonitored.
-#
+# Two costs, stated. `allow` also silences `yanked-not-detected`, the same
+# "nothing matched" report for a yanked entry. And `advisory-withdrawn` only
+# fires inside the scope filter, so under the default scope a withdrawal of one
+# of the advisories below passes silently; the only signal left is
+# `unknown-advisory`, when an ID leaves the database. Setting
+# `unmaintained = "transitive"` instead keeps every entry load-bearing and
+# restores both signals — the series template chose `allow` for consistency.
+unused-ignored-advisory = "allow"
+
 # Every ignore needs a `reason`, so the next contributor can tell whether it is
 # still load-bearing. Re-check them when the dependency they name moves.
-#
-# Setting `unmaintained = "transitive"` instead would keep all of these entries
-# load-bearing and preserve the "this ignore is now dead" signal. The series
-# template chose `allow` for consistency; that is the trade-off, stated.
-unused-ignored-advisory = "allow"
 ignore = [
     { id = "RUSTSEC-2026-0543", reason = "chrono is unmaintained. The app's own code uses jiff; chrono remains only through dependencies that require it: rmcp 3 (sapphire-timer-mcp and sapphire-framework's MCP) and its schemars `chrono04` feature. Drop when rmcp moves off chrono." },
     # Unmaintained, with no vulnerability and no safe upgrade.
